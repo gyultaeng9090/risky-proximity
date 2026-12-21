@@ -355,6 +355,15 @@ body.txed .txh{outline:1px dashed #c4271eaa;outline-offset:3px;cursor:text}
 body.txed .txc{outline:1.5px solid #c4271e;outline-offset:3px;background:#c4271e14}
 @media(max-width:700px){.txbtn span{display:none}.txbtn{padding:0 8px;margin-left:8px}.txbar{bottom:12px;flex-wrap:wrap;justify-content:center;width:92%;white-space:normal}.txbar .t{display:none}}
 body.rpcan .bw.med .mbed{display:none}
+</style><style>/* center fix 1219 */
+.txbtn{padding-bottom:2px}
+.rpau button{padding-bottom:2px}
+.dt-hd .pm{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding-bottom:2px}
+.mbed{padding:0 13.5px 1.5px 14.5px}
+.mem{padding:1.5px 10px 0 12px}
+.mlay button{padding:0 9px 0 11px}
+.stab a{padding:0 15.5px 0 16.5px}
+.mpan button{padding-bottom:1px}
 </style><style>
 .lockbx{flex:1;min-height:340px;display:flex;align-items:center;justify-content:center}
 .lkin{text-align:center;padding:40px 44px;min-width:320px;background:linear-gradient(#c4271e,#c4271e) 0 0/12px 2px no-repeat,linear-gradient(#c4271e,#c4271e) 0 0/2px 12px no-repeat,linear-gradient(#c4271e,#c4271e) 100% 100%/12px 2px no-repeat,linear-gradient(#c4271e,#c4271e) 100% 100%/2px 12px no-repeat,#e9e4da08}
@@ -362,7 +371,7 @@ body.rpcan .bw.med .mbed{display:none}
 .lkin h2{font:700 22px 'Noto Sans KR',sans-serif;color:var(--ink);margin:12px 0 6px}.lkin p{font-size:13px;color:var(--mute)}
 .lkf{display:flex;gap:8px;margin-top:22px;justify-content:center}
 .lkf input{width:180px;height:42px;background:#141416;border:1px solid var(--line);color:var(--ink);padding:0 14px;font:500 15px Inter,sans-serif;letter-spacing:4px;text-align:center}
-.lkf button{height:42px;padding:0 18px;border:1px solid var(--line);color:var(--ink);font:500 13px 'Noto Sans KR',sans-serif;background:none;cursor:pointer}
+.lkf button{height:42px;padding:0 18px 1px;border:1px solid var(--line);color:var(--ink);font:500 13px 'Noto Sans KR',sans-serif;background:none;cursor:pointer}
 .lkf button:hover{border-color:#c4271e}.lkm{min-height:18px;margin-top:10px;color:#c4271e!important}
 #cctv .page{height:100%}
 </style><script>window.RP_GAS="https://script.google.com/macros/s/AKfycbwHgIk8gdUbg1rd3_8t8LoeqXOWwij1Xe1xl9v3lxzH4d8DhybuT7Lzie9-L78RoH7R/exec";</script></head><body class="gh fr">
@@ -813,7 +822,7 @@ bar.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return
   setOn(false)}};
 })();
 </script><script>
-(()=>{const SALT="0CYoF6axGBCCBbphp1vrog==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+(()=>{const SALT="n4F23j6XrFl92bWZp8bcqQ==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(f){const r=new Uint8Array(await (await fetch(f,{cache:'no-store'})).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},KEY,r.slice(12)))}
 async function openAll(){
