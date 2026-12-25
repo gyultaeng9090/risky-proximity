@@ -375,22 +375,20 @@ body.rpcan .pimg .pibtn{display:flex}.pimg.pion .pibtn{display:none}
 .pimg .pim{margin:0;min-height:0;font:500 11px 'Noto Sans KR';color:#e07a72}.pimg .pim:empty{display:none}
 </style><style>/* main fx */
 #main .fxl{position:absolute;inset:0;pointer-events:none}
-#main .fx-o{z-index:4;will-change:transform;transform:translateZ(0);background:radial-gradient(ellipse 75% 70% at 50% 46%,#0000 55%,#0b0b0d8c 100%),repeating-linear-gradient(0deg,#0000 0 1px,#00000033 1px 2px,#0000 2px 3px);opacity:.95}
+#main .fx-o{z-index:4;background:radial-gradient(ellipse 75% 70% at 50% 46%,#0000 55%,#0b0b0d8c 100%),repeating-linear-gradient(0deg,#0000 0 1px,#00000033 1px 2px,#0000 2px 3px);opacity:.95}
 #main .fx-o:after{content:none}
 #main .fx-t{z-index:5;font:500 12px/1 Inter,sans-serif;letter-spacing:3px;color:#cfc8bbcc}
 #main .fx-t em{font-style:normal}#main .fx-t .ts{position:absolute;left:max(4vw,20px);top:100px}
 #main .fx-t .rc{position:absolute;right:max(4vw,20px);top:100px;display:flex;align-items:center;gap:8px;color:#e9e4da}
 #main .fx-t .rc i{width:8px;height:8px;border-radius:50%;background:#c4271e;animation:fxbl 1.2s steps(2) infinite}
 @keyframes fxbl{50%{opacity:.15}}
-#main .fx-a{z-index:5;overflow:hidden;contain:strict}
-#main .fx-a b{position:absolute;bottom:-8px;border-radius:50%;background:#e9e4da;animation:fxash linear infinite;will-change:transform,opacity}
-@keyframes fxash{0%{transform:translate(0,0);opacity:0}8%{opacity:var(--o)}85%{opacity:var(--o)}100%{transform:translate(var(--dx),-104vh);opacity:0}}
+#main canvas.fx-a{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #main canvas.gcv{display:block;pointer-events:none;z-index:1;visibility:hidden}
 #main.glon canvas.gcv{visibility:visible}#main.glon #stage{visibility:hidden}
 #main .tt i.gl{animation:fxtt .14s steps(1) 1}
 @keyframes fxtt{0%{translate:3px 0;text-shadow:-2px 0 #ff2a2acc,2px 0 #2ad4ffaa;clip-path:inset(0 0 45% 0)}25%{translate:-2px 0;text-shadow:2px 0 #ff2a2acc,-2px 0 #2ad4ffaa;clip-path:inset(40% 0 0 0)}50%{translate:1px 0;text-shadow:-1px 0 #ff2a2a99,1px 0 #2ad4ff88;clip-path:none}75%,100%{translate:0;text-shadow:none;clip-path:none}}
 @media(max-width:700px){#main .fx-t{font-size:10px;letter-spacing:2px}#main .fx-t em{display:none}#main .fx-t .ts,#main .fx-t .rc{top:88px}}
-@media(prefers-reduced-motion:reduce){#main .fx-a b{animation:none;display:none}}
+@media(prefers-reduced-motion:reduce){#main canvas.fx-a{display:none}}
 </style>
 <style>
 .lockbx{flex:1;min-height:340px;display:flex;align-items:center;justify-content:center}
@@ -507,10 +505,18 @@ const ro=new ResizeObserver(fit);ro.observe(document.body);
 /* main fx */
 (()=>{const m=document.getElementById('main'),stg=document.getElementById('stage');if(!m||!stg)return;
 const add=(c,h)=>{const d=document.createElement('div');d.className='fxl '+c;if(h)d.innerHTML=h;m.appendChild(d);return d};
-add('fx-a');add('fx-o');const t=add('fx-t','<span class="ts"></span><span class="rc"><i></i>REC · CAM 01</span>');
+add('fx-o');const t=add('fx-t','<span class="ts"></span><span class="rc"><i></i>REC · CAM 01</span>');
 const ts=t.querySelector('.ts'),p2=n=>String(n).padStart(2,'0');
 const tick=()=>{if(!m.classList.contains('on'))return;const d=new Date();ts.innerHTML='<em>YEONAN DOCK&nbsp;&nbsp;</em>'+d.getFullYear()+'.'+p2(d.getMonth()+1)+'.'+p2(d.getDate())+'&nbsp;&nbsp;'+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};tick();setInterval(tick,1000);
-const a=m.querySelector('.fx-a');const N=innerWidth<700?12:18;for(let i=0;i<N;i++){const b=document.createElement('b'),z=1.5+Math.random()*2;b.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;--o:${(.25+Math.random()*.5).toFixed(2)};--dx:${Math.round(-30+Math.random()*90)}px;animation-duration:${(11+Math.random()*12).toFixed(1)}s;animation-delay:${(-Math.random()*20).toFixed(1)}s`;if(Math.random()<.25)b.style.background='#c4271e';a.appendChild(b)}
+const ac=document.createElement('canvas');ac.className='fx-a';ac.setAttribute('aria-hidden','true');m.appendChild(ac);const ax=ac.getContext('2d');let AW=0,AH=0,AD=1;
+const ars=()=>{AD=Math.min(1.5,devicePixelRatio||1);AW=m.clientWidth;AH=m.clientHeight;ac.width=Math.round(AW*AD);ac.height=Math.round(AH*AD)};
+const AN=innerWidth<700?12:18,AP=[...Array(AN)].map(()=>({x:Math.random(),y:Math.random(),v:1/(11+Math.random()*12),dx:-30+Math.random()*90,z:1.5+Math.random()*2,o:.25+Math.random()*.5,r:Math.random()<.25}));
+let alt=0,arun=false;const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function adraw(t){if(!m.classList.contains('on')||document.hidden){arun=false;return}if(!AW||m.clientWidth!==AW||m.clientHeight!==AH)ars();const dt=alt?Math.min(.05,(t-alt)/1000):0;alt=t;ax.setTransform(AD,0,0,AD,0,0);ax.clearRect(0,0,AW,AH);
+ for(const p of AP){p.y-=p.v*dt*1.04;if(p.y<-.04){p.y=1.02;p.x=Math.random()}const f=p.y>.92?(1.02-p.y)/.1:p.y<.15?p.y/.15:1;ax.globalAlpha=p.o*Math.max(0,Math.min(1,f));ax.fillStyle=p.r?'#c4271e':'#e9e4da';ax.beginPath();ax.arc(p.x*AW+p.dx*(1-p.y),p.y*AH,p.z/2,0,6.283);ax.fill()}
+ requestAnimationFrame(adraw)}
+const astart=()=>{if(reduce||arun||!m.classList.contains('on')||document.hidden)return;arun=true;alt=0;requestAnimationFrame(adraw)};
+astart();addEventListener('hashchange',()=>setTimeout(astart,50));document.addEventListener('visibilitychange',astart);new MutationObserver(astart).observe(m,{attributes:true,attributeFilter:['class']});
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 /* glitch: canvas render of R·P, RGB channel split + slice displacement */
 const cv=document.createElement('canvas');cv.className='stage gcv';cv.setAttribute('aria-hidden','true');m.insertBefore(cv,stg.nextSibling);
@@ -931,7 +937,7 @@ bar.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return
   setOn(false)}};
 })();
 </script><script>
-(()=>{const SALT="cG9wfIKDIGh8e9FCHh8tIA==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+(()=>{const SALT="fhgv5Cks8vsbzrFIdaN/lg==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(f){const r=new Uint8Array(await (await fetch(f,{cache:'no-store'})).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},KEY,r.slice(12)))}
 async function openAll(){
