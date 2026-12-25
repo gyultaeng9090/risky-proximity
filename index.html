@@ -373,7 +373,27 @@ body.rpcan .pimg .pibtn{display:flex}.pimg.pion .pibtn{display:none}
 .pimg .pib{display:flex;gap:6px}.pimg .pib button{flex:1;display:flex;align-items:center;justify-content:center;height:32px;padding:0 0 2px;background:#1f1f23;border:1px solid #e9e4da2a;color:#d6d0c4;font:500 12px/1 'Noto Sans KR';cursor:pointer}
 .pimg .pib .pisv{background:#c4271e;border-color:#c4271e;color:#f3eee6}
 .pimg .pim{margin:0;min-height:0;font:500 11px 'Noto Sans KR';color:#e07a72}.pimg .pim:empty{display:none}
-</style><style>
+</style><style>/* main fx */
+#main .fxl{position:absolute;inset:0;pointer-events:none}
+#main .fx-s{z-index:4;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000003d 2px 3px)}
+#main .fx-b{z-index:4;inset:0;overflow:hidden}#main .fx-b:before{content:'';position:absolute;left:0;right:0;top:0;height:24%;background:linear-gradient(#0000,#e9e4da0d 40%,#e9e4da17 50%,#e9e4da0d 60%,#0000);transform:translateY(-100%);animation:fxbar 6s linear infinite;will-change:transform}
+@keyframes fxbar{to{transform:translateY(420%)}}
+#main .fx-t{z-index:5;font:500 12px/1 Inter,sans-serif;letter-spacing:3px;color:#cfc8bbcc}
+#main .fx-t em{font-style:normal}#main .fx-t .ts{position:absolute;left:max(4vw,20px);top:100px}
+#main .fx-t .rc{position:absolute;right:max(4vw,20px);top:100px;display:flex;align-items:center;gap:8px;color:#e9e4da}
+#main .fx-t .rc i{width:8px;height:8px;border-radius:50%;background:#c4271e;animation:fxbl 1.2s steps(2) infinite}
+@keyframes fxbl{50%{opacity:.15}}
+#main .fx-a{z-index:2;overflow:hidden}
+#main .fx-a b{position:absolute;bottom:-8px;border-radius:50%;background:#e9e4da;animation:fxash linear infinite;will-change:transform,opacity}
+@keyframes fxash{0%{transform:translate(0,0);opacity:0}8%{opacity:var(--o)}85%{opacity:var(--o)}100%{transform:translate(var(--dx),-104vh);opacity:0}}
+#main .stage.gcl{pointer-events:none;z-index:1}
+#main .stage.gcl .L{-webkit-text-stroke:0}
+#main .tt i.gl{animation:fxtt .26s steps(3) 1}
+@keyframes fxtt{0%{translate:2px 0;text-shadow:-2px 0 #c4271ecc,2px 0 #5a65a088}50%{translate:-2px 0;text-shadow:2px 0 #c4271ecc,-1px 0 #5a65a088}100%{translate:0;text-shadow:none}}
+@media(max-width:700px){#main .fx-t{font-size:10px;letter-spacing:2px}#main .fx-t em{display:none}#main .fx-t .ts,#main .fx-t .rc{top:88px}}
+@media(prefers-reduced-motion:reduce){#main .fx-b:before,#main .fx-a b{animation:none;display:none}}
+</style>
+<style>
 .lockbx{flex:1;min-height:340px;display:flex;align-items:center;justify-content:center}
 .lkin{text-align:center;padding:40px 44px;min-width:320px;background:linear-gradient(#c4271e,#c4271e) 0 0/12px 2px no-repeat,linear-gradient(#c4271e,#c4271e) 0 0/2px 12px no-repeat,linear-gradient(#c4271e,#c4271e) 100% 100%/12px 2px no-repeat,linear-gradient(#c4271e,#c4271e) 100% 100%/2px 12px no-repeat,#e9e4da08}
 .lkno{font:500 11px Inter,sans-serif;letter-spacing:4px;color:#c4271e}
@@ -485,6 +505,25 @@ function draw(id){const el=$('#'+id),o=st[id],I=IMG[id],W=I.w*o.s/100,H=I.h*o.s/
 draw('R');draw('P');
 const fit=()=>{k=Math.min(1,innerWidth/1200,(innerHeight-260)/640);stage.style.transform=`scale(${Math.max(k,.3)})`};
 const ro=new ResizeObserver(fit);ro.observe(document.body);
+/* main fx */
+(()=>{const m=document.getElementById('main'),stg=document.getElementById('stage');if(!m||!stg)return;
+const add=(c,h)=>{const d=document.createElement('div');d.className='fxl '+c;if(h)d.innerHTML=h;m.appendChild(d);return d};
+add('fx-a');add('fx-s');add('fx-b');const t=add('fx-t','<span class="ts"></span><span class="rc"><i></i>REC · CAM 01</span>');
+const ts=t.querySelector('.ts'),p2=n=>String(n).padStart(2,'0');
+const tick=()=>{if(!m.classList.contains('on'))return;const d=new Date();ts.innerHTML='<em>YEONAN DOCK&nbsp;&nbsp;</em>'+d.getFullYear()+'.'+p2(d.getMonth()+1)+'.'+p2(d.getDate())+'  '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};tick();setInterval(tick,1000);
+const a=m.querySelector('.fx-a');const N=innerWidth<700?14:24;for(let i=0;i<N;i++){const b=document.createElement('b'),z=1.5+Math.random()*2;b.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;--o:${(.25+Math.random()*.5).toFixed(2)};--dx:${Math.round(-30+Math.random()*90)}px;animation-duration:${(11+Math.random()*12).toFixed(1)}s;animation-delay:${(-Math.random()*20).toFixed(1)}s`;if(Math.random()<.25)b.style.background='#c4271e';a.appendChild(b)}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const tt=m.querySelector('.tt i');
+function glitch(){if(!m.classList.contains('on')||document.hidden||document.body.classList.contains('edit')||m.classList.contains('edit')){return}
+ const mk=(col)=>{const c=stg.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.classList.add('gcl');c.style.transform=stg.style.transform;c.setAttribute('aria-hidden','true');if(col)c.style.filter=col;m.insertBefore(c,stg.nextSibling);return c};
+ const A=mk(''),B=mk('sepia(1) saturate(5) hue-rotate(-35deg) brightness(.9)');B.style.mixBlendMode='screen';B.style.opacity='.55';
+ const fr=[[18,32,-4,3],[52,22,5,-3],[70,14,-3,2]];let i=0;
+ const step=()=>{if(i>=fr.length){A.remove();B.remove();return}const [tp,h,dx,dx2]=fr[i];const r=v=>v+Math.round(Math.random()*8-4);const top=Math.max(0,r(tp)),bot=Math.max(0,100-top-h);
+  A.style.clipPath=`inset(${top}% 0 ${bot}% 0)`;A.style.translate=dx+'px 0';B.style.clipPath=`inset(${Math.max(0,top-3)}% 0 ${Math.max(0,bot-3)}% 0)`;B.style.translate=dx2+'px 0';i++;setTimeout(step,55+Math.random()*30)};
+ step();if(tt){tt.classList.remove('gl');void tt.offsetWidth;tt.classList.add('gl')}}
+window.rpGlitch=glitch;const loop=()=>{setTimeout(()=>{glitch();loop()},5500+Math.random()*4500)};loop();
+})();
+
 
 /* routing */
 function route(){const h=(location.hash||'#main').slice(1),v=document.getElementById(h)&&document.getElementById(h).classList.contains('view')?h:'main';
@@ -872,7 +911,7 @@ bar.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return
   setOn(false)}};
 })();
 </script><script>
-(()=>{const SALT="gCWQzAUUAnk9GLrkigZH0A==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+(()=>{const SALT="/YNL3WDeeBeEkQcF/lR4QA==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(f){const r=new Uint8Array(await (await fetch(f,{cache:'no-store'})).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},KEY,r.slice(12)))}
 async function openAll(){
