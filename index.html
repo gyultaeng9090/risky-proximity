@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RP · Risky Proximity</title>
+<meta name="description" content="류지겸 × 표현성 — 같은 조직이고, 썸 타는 사이.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RP · Risky Proximity">
+<meta property="og:title" content="RP · Risky Proximity">
+<meta property="og:description" content="류지겸 × 표현성 — 같은 조직이고, 썸 타는 사이.">
+<meta property="og:url" content="https://gyultaeng9090.github.io/risky-proximity/">
+<meta property="og:image" content="https://gyultaeng9090.github.io/risky-proximity/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RP · Risky Proximity">
+<meta name="twitter:description" content="류지겸 × 표현성 — 같은 조직이고, 썸 타는 사이.">
+<meta name="twitter:image" content="https://gyultaeng9090.github.io/risky-proximity/og.jpg">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cardo:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&family=Bebas+Neue&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -937,7 +951,7 @@ bar.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return
   setOn(false)}};
 })();
 </script><script>
-(()=>{const SALT="fhgv5Cks8vsbzrFIdaN/lg==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+(()=>{const SALT="Sq14uJpTf8yyKeeivRb99w==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(f){const r=new Uint8Array(await (await fetch(f,{cache:'no-store'})).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},KEY,r.slice(12)))}
 async function openAll(){
