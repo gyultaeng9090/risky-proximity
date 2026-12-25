@@ -674,7 +674,7 @@ all();
 })();
 </script><script>/* board */(()=>{
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const R='ryu.webp',P='pyo.webp',PA='pair.webp',SH='sheet.jpg',RED='#c4271e',BL='#8a93b8',YE='#d9c784',INK='#e9e4da';
+const R='ryu.webp',P='pyo.webp',PA='pair.webp',SH='sheet.webp',RED='#c4271e',BL='#8a93b8',YE='#d9c784',INK='#e9e4da';
 const LIB=[R,P,PA,SH];
 const im=(s,p,x,y,w,h,r=0,f='')=>({t:'im',s,p,z:100,x,y,w,h,r,f});
 const mt=(x,y,c1,c2,cx,fs,row=0)=>({t:'mt',x,y,c1,c2,cx,fs,row,a:'RYU',b:'PYO'});
@@ -703,7 +703,7 @@ const items=()=>S.I[S.L]||(S.I[S.L]=DEF[S.L]());
 const nl=s=>esc(s).replace(/\n/g,'<br>');
 const FN={a:'Anton,sans-serif',b:"'Bebas Neue',sans-serif",s:"'Noto Sans KR',sans-serif",r:"'Noto Serif KR',serif",c:'Cardo,serif'};
 function html(o){
- if(o.t=='im')return `<i style="background-image:url(${o.s});background-position:${o.p};background-size:${o.z==100?'cover':o.z+'%'}"></i>`;
+ if(o.t=='im')return `<i style="background-image:url(${String(o.s).replace('sheet.jpg','sheet.webp')});background-position:${o.p};background-size:${o.z==100?'cover':o.z+'%'}"></i>`;
  if(o.t=='mt')return `<b style="color:${o.c1}">${esc(o.a)}</b><i style="color:${o.cx}">×</i><b style="color:${o.c2}">${esc(o.b)}</b>`;
  if(o.t=='mv')return `<span style="color:${o.c}">${esc(o.a)}</span><i style="color:${o.cx}">×</i><span style="color:${o.c}">${esc(o.b)}</span>`;
  if(o.t=='tx')return `<p style="font-family:${FN[o.fn||'s']};color:${o.c};text-align:${o.al=='c'?'center':'left'}">${nl(o.tx)}</p>`;
@@ -856,7 +856,7 @@ bar.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return
   setOn(false)}};
 })();
 </script><script>
-(()=>{const SALT="0edWHoVYow6CS0HFPGoCNw==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+(()=>{const SALT="4R5p+R4/wSdCumoKIZ9bSw==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(f){const r=new Uint8Array(await (await fetch(f,{cache:'no-store'})).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},KEY,r.slice(12)))}
 async function openAll(){
