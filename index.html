@@ -622,12 +622,14 @@ window.RP_STORE={
  on(k,f){(subs[k]=subs[k]||[]).push(f);if(k in cache)f(cache[k])},
  get:k=>cache[k],
  async set(k,v){
-  if(window.RP_GAS){const r=await fetch(RP_GAS,{method:'POST',body:JSON.stringify({pw:ss('rp_pw')||'',op:'set',k,v})}).then(r=>r.json());if(!r||!r.ok)throw new Error('save')}
+  if(window.RP_GAS){const r=await fetch(RP_GAS,{method:'POST',body:JSON.stringify({pw:ss('rp_pw')||'',op:'set',k,v})}).then(r=>r.json());if(!r||!r.ok)throw new Error('save');lcPut(k,v)}
   else if(DB)await DB.collection('board').doc(k).set({d:JSON.stringify(v)});
   else localStorage.setItem('rp_'+k,JSON.stringify(v));
   emit(k,v)},
  reload(){if(window.RP_GAS)gasGet()}};
-function gasGet(){fetch(RP_GAS,{method:'POST',body:JSON.stringify({op:'get',pw:ss('rp_pw')||''})}).then(r=>r.json()).then(r=>{if(r&&r.ok&&r.data)KEYS.forEach(k=>{if(r.data[k]!=null)emit(k,r.data[k])})}).catch(()=>{})}
+const lcPut=(k,v)=>{try{localStorage.setItem('rp_c_'+k,JSON.stringify(v))}catch(e){}};
+const ready=()=>{if(window.RP_READY)return;window.RP_READY=true;dispatchEvent(new Event('rp-ready'))};
+function gasGet(){fetch(RP_GAS,{method:'POST',body:JSON.stringify({op:'get',pw:ss('rp_pw')||''})}).then(r=>r.json()).then(r=>{if(r&&r.ok&&r.data)KEYS.forEach(k=>{if(r.data[k]!=null){const nv=JSON.stringify(r.data[k]);if(JSON.stringify(cache[k])!==nv)emit(k,r.data[k]);lcPut(k,r.data[k])}});ready()}).catch(()=>ready())}
 const can=()=>document.body.classList.add('rpcan');
 // password modal
 const md=document.createElement('div');md.className='rpau';md.innerHTML=`<form class="rpau-b"><em>RESTRICTED</em><h4>편집하려면 비밀번호를 입력해 주세요.</h4><input type="password" inputmode="numeric" autocomplete="off"><p class="rpau-m"></p><div><button type="button" class="rpau-no">취소</button><button class="rpau-ok">확인</button></div></form>`;
@@ -641,7 +643,7 @@ md.querySelector('form').onsubmit=async e=>{e.preventDefault();const p=mi.value;
 window.RP_AUTH=()=>{if(ss('rp_ok')||(window.RP_GAS&&ss('rp_pw')))return Promise.resolve(true);
  mi.value='';mm.textContent='';md.classList.add('on');setTimeout(()=>mi.focus(),50);return new Promise(r=>res=r)};
 // load
-if(window.RP_GAS){can();gasGet();return}
+if(window.RP_GAS){can();KEYS.forEach(k=>{try{const v=localStorage.getItem('rp_c_'+k);if(v)emit(k,JSON.parse(v))}catch(e){}});gasGet();return}
 if(!window.claude||!window.claude.use){KEYS.forEach(k=>{try{const v=localStorage.getItem('rp_'+k);if(v)emit(k,JSON.parse(v))}catch(e){}});if(location.protocol=='file:'||/localhost|127\.0/.test(location.hostname))can();return}
 (async()=>{try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db)return;DB=db;
  db.collection('board').onSnapshot(q=>q.docs.forEach(s=>{if(s.exists)try{emit(s.id,JSON.parse(s.data().d))}catch(e){}}),()=>{});
@@ -811,7 +813,8 @@ addEventListener('keydown',e=>{if(!ed||!wrap.offsetParent||sel<0||document.activ
 async function save(){const t=JSON.stringify(S);say('저장 중…');
  try{await RP_STORE.set(KEY,JSON.parse(t));saved=t;say('저장했어요.')}catch(e){say('저장하지 못했어요. 다시 시도해 주세요.')}}
 function load(v){try{if(typeof v=='string')v=JSON.parse(v);if(v&&v.I&&!ed){S=v;draw()}}catch(e){}}
-draw();RP_STORE.on(KEY,load);
+if(window.RP_GAS&&!window.RP_READY){wrap.classList.add('mwait');const done=()=>wrap.classList.remove('mwait');addEventListener('rp-ready',done,{once:true});setTimeout(done,8000);RP_STORE.on(KEY,v=>{done();load(v)})}else RP_STORE.on(KEY,load);
+draw();
 }
 Board($('#mb'),'mood',DEF,NAMES,{});
 Board($('#dc'),'deco',[()=>[]],['빈 공간'],{grid:1,memo:1,empty:'비어 있는 공간이에요. EDIT을 눌러 사진·글자·스티커·메모지를 올려 꾸며 보세요.'});
@@ -869,7 +872,7 @@ bar.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return
   setOn(false)}};
 })();
 </script><script>
-(()=>{const SALT="DrGUKDp8h2T0deachhakFA==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+(()=>{const SALT="gCWQzAUUAnk9GLrkigZH0A==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(f){const r=new Uint8Array(await (await fetch(f,{cache:'no-store'})).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},KEY,r.slice(12)))}
 async function openAll(){
