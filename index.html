@@ -364,6 +364,15 @@ body.rpcan .bw.med .mbed{display:none}
 .mlay button{padding:0 9px 0 11px}
 .stab a{padding:0 15.5px 0 16.5px}
 .mpan button{padding-bottom:1px}
+</style><style>/* pimg */.pimg .pibtn{position:absolute;right:12px;top:12px;z-index:5;display:none;align-items:center;justify-content:center;width:32px;height:32px;padding:0;background:#1b1b1ee6;border:1px solid #e9e4da33;color:#d6d0c4;cursor:pointer}
+.pimg .pibtn svg{display:block}.pimg .pibtn:hover{border-color:#c4271e;color:#e9e4da}
+body.rpcan .pimg .pibtn{display:flex}.pimg.pion .pibtn{display:none}
+.pimg .pied{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;display:none;flex-direction:column;gap:10px;padding:12px;background:#141416f2;border:1px solid #c4271e88}
+.pimg.pion .pied{display:flex}.pimg.pion{cursor:grab;outline:1.5px solid #c4271e;outline-offset:-1.5px;touch-action:none}.pimg.pion:active{cursor:grabbing}
+.pimg .pir{display:flex;align-items:center;gap:10px}.pimg .pir span{font:500 12px/1 'Noto Sans KR';color:#9d978c;flex:none}.pimg .pir input{flex:1;accent-color:#c4271e;min-width:0}
+.pimg .pib{display:flex;gap:6px}.pimg .pib button{flex:1;display:flex;align-items:center;justify-content:center;height:32px;padding:0 0 2px;background:#1f1f23;border:1px solid #e9e4da2a;color:#d6d0c4;font:500 12px/1 'Noto Sans KR';cursor:pointer}
+.pimg .pib .pisv{background:#c4271e;border-color:#c4271e;color:#f3eee6}
+.pimg .pim{margin:0;min-height:0;font:500 11px 'Noto Sans KR';color:#e07a72}.pimg .pim:empty{display:none}
 </style><style>
 .lockbx{flex:1;min-height:340px;display:flex;align-items:center;justify-content:center}
 .lkin{text-align:center;padding:40px 44px;min-width:320px;background:linear-gradient(#c4271e,#c4271e) 0 0/12px 2px no-repeat,linear-gradient(#c4271e,#c4271e) 0 0/2px 12px no-repeat,linear-gradient(#c4271e,#c4271e) 100% 100%/12px 2px no-repeat,linear-gradient(#c4271e,#c4271e) 100% 100%/2px 12px no-repeat,#e9e4da08}
@@ -608,7 +617,7 @@ const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}};
 const cache={},subs={};let DB=null;
 const emit=(k,v)=>{cache[k]=v;(subs[k]||[]).forEach(f=>{try{f(v)}catch(e){}})};
-const KEYS=['mood','deco','text','textlk'];
+const KEYS=['mood','deco','text','textlk','pimg'];
 window.RP_STORE={
  on(k,f){(subs[k]=subs[k]||[]).push(f);if(k in cache)f(cache[k])},
  get:k=>cache[k],
@@ -637,6 +646,31 @@ if(!window.claude||!window.claude.use){KEYS.forEach(k=>{try{const v=localStorage
 (async()=>{try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db)return;DB=db;
  db.collection('board').onSnapshot(q=>q.docs.forEach(s=>{if(s.exists)try{emit(s.id,JSON.parse(s.data().d))}catch(e){}}),()=>{});
  if(user&&((await user.isOwner())||(await user.canEdit())))can()}catch(e){}})();
+})();
+</script><script>/* pimg */(()=>{
+const boxes=[...document.querySelectorAll('#pf .pf .pimg')];if(!boxes.length)return;
+const KEYS=['r','p'];let D={},ed=-1,st=null,orig=null;
+const ap=(b,v)=>{const im=b.querySelector('img');if(!im)return;v=v||{};const x=v.x||0,y=v.y||0,z=v.z||1;im.style.left=(50+x)+'%';im.style.top=(-2+y)+'%';im.style.height=(118*z)+'%'};
+const all=()=>boxes.forEach((b,i)=>ap(b,D[KEYS[i]]));
+RP_STORE.on('pimg',v=>{D=v||{};if(ed<0)all()});
+const ICO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>';
+boxes.forEach((b,i)=>{
+ b.insertAdjacentHTML('beforeend',`<button type="button" class="pibtn" aria-label="사진 위치 조정">${ICO}</button><div class="pied"><div class="pir"><span>확대</span><input type="range" min="0.6" max="2.5" step="0.01" class="piz"></div><div class="pib"><button type="button" class="pirs">원래대로</button><button type="button" class="picc">취소</button><button type="button" class="pisv">저장</button></div><p class="pim"></p></div>`);
+ const btn=b.querySelector('.pibtn'),z=b.querySelector('.piz'),msg=b.querySelector('.pim');
+ btn.onclick=async e=>{e.stopPropagation();if(!(await RP_AUTH()))return;ed=i;orig=Object.assign({x:0,y:0,z:1},D[KEYS[i]]);st=Object.assign({},orig);z.value=st.z;msg.textContent='';b.classList.add('pion')};
+ const done=()=>{ed=-1;b.classList.remove('pion')};
+ z.oninput=()=>{st.z=+z.value;ap(b,st)};
+ b.querySelector('.pirs').onclick=()=>{st={x:0,y:0,z:1};z.value=1;ap(b,st)};
+ b.querySelector('.picc').onclick=()=>{ap(b,orig);done()};
+ b.querySelector('.pisv').onclick=async()=>{msg.textContent='저장 중…';const nd=Object.assign({},D);nd[KEYS[i]]={x:+st.x.toFixed(2),y:+st.y.toFixed(2),z:+(+st.z).toFixed(2)};
+  try{await RP_STORE.set('pimg',nd);D=nd;done()}catch(err){msg.textContent='저장하지 못했어요. 다시 시도해 주세요.'}};
+ let dg=null;
+ b.addEventListener('pointerdown',e=>{if(ed!==i||e.target.closest('.pied,.pibtn'))return;const r=b.getBoundingClientRect();dg={sx:e.clientX,sy:e.clientY,x:st.x,y:st.y,w:r.width,h:r.height};b.setPointerCapture(e.pointerId);e.preventDefault()});
+ b.addEventListener('pointermove',e=>{if(!dg)return;st.x=dg.x+(e.clientX-dg.sx)/dg.w*100;st.y=dg.y+(e.clientY-dg.sy)/dg.h*100;ap(b,st)});
+ b.addEventListener('pointerup',()=>dg=null);b.addEventListener('pointercancel',()=>dg=null);
+ b.addEventListener('wheel',e=>{if(ed!==i)return;e.preventDefault();st.z=Math.max(.6,Math.min(2.5,st.z-e.deltaY*.0012));z.value=st.z;ap(b,st)},{passive:false});
+});
+all();
 })();
 </script><script>/* board */(()=>{
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -822,7 +856,7 @@ bar.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return
   setOn(false)}};
 })();
 </script><script>
-(()=>{const SALT="mFaFRXrFkAGd+pMicnR62w==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+(()=>{const SALT="0edWHoVYow6CS0HFPGoCNw==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(f){const r=new Uint8Array(await (await fetch(f,{cache:'no-store'})).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},KEY,r.slice(12)))}
 async function openAll(){
