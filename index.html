@@ -755,9 +755,20 @@ pan.onclick=e=>{const o=items()[sel];if(!o)return;const c=e.target.dataset.c,p=e
 pan.oninput=e=>{if(e.target.dataset.p!='zoom')return;const o=items()[sel];o.z=+e.target.value;const i=bx.querySelector(`[data-i="${sel}"] i`);if(i)i.style.backgroundSize=o.z==100?'cover':o.z+'%'};
 pan.addEventListener('pointerdown',()=>push(),true);
 let pcb=null;
-function showPick(cb){pcb=cb;pick.innerHTML=`<div class="pk"><h4>사진 고르기</h4><div class="pg">${LIB.concat(S.up||[]).map(s=>`<button data-s="${s.length>200?'u'+(S.up||[]).indexOf(s):s}" style="background-image:url(${s})"></button>`).join('')}<button class="nu" data-s="new"><span>+ 내 사진 올리기</span></button></div><button class="cl" data-s="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;pick.classList.add('on')}
+
+const gasCall=o=>fetch(window.RP_GAS,{method:'POST',body:JSON.stringify(Object.assign({pw:sessionStorage.getItem('rp_pw')||''},o))}).then(r=>r.json());
+const gImg=async id=>{if(window.RP_IMG)return RP_IMG.get(id);if(window.RP_GAS){const r=await gasCall({op:'imgget',id});if(r.ok)return 'data:'+r.mime+';base64,'+r.b64}return null};
+let GL=null;
+async function loadGal(){const box=pick.querySelector('.pgg');if(!box)return;try{
+ if(!GL){if(window.gGalPics)GL=await gGalPics();else if(window.RP_GAS){const r=await gasCall({op:'get'});const L=(r&&r.ok&&r.data&&r.data.gimgs&&r.data.gimgs.list)||[];GL=L.map(it=>({id:it.id,t:it.t||it.id,name:((r.data['u:'+it.id]||{}).title)||it.name}))}else GL=[]}
+ if(!GL.length){box.innerHTML='<span class="pgw">갤러리에 올린 사진이 없어요.</span>';return}
+ box.innerHTML=GL.map((g,i)=>`<button data-s="g${i}" title="${String(g.name||'').replace(/"/g,'&quot;')}"></button>`).join('');
+ GL.forEach((g,i)=>gImg(g.t).then(u=>{const b=box.querySelector('[data-s="g'+i+'"]');if(b&&u)b.style.backgroundImage='url("'+u+'")'}).catch(()=>{}))}catch(e){box.innerHTML='<span class="pgw">갤러리 사진을 불러오지 못했어요.</span>'}}
+const toSmall=u=>new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1100/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);let d=c.toDataURL('image/webp',.8);if(d.length<50)d=c.toDataURL('image/jpeg',.82);res(d)};img.onerror=()=>res(null);img.src=u});
+function showPick(cb){pcb=cb;pick.innerHTML=`<div class="pk"><h4>사진 고르기</h4><div class="pg">${LIB.concat(S.up||[]).map(s=>`<button data-s="${s.length>200?'u'+(S.up||[]).indexOf(s):s}" style="background-image:url(${s})"></button>`).join('')}<button class="nu" data-s="new"><span>+ 내 사진 올리기</span></button></div><h5 class="pgh">갤러리 사진</h5><div class="pg pgg"><span class="pgw">불러오는 중…</span></div></div><button class="cl" data-s="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;pick.classList.add('on');loadGal()}
 pick.onclick=e=>{const b=e.target.closest('[data-s]');if(!b&&e.target!==pick)return;const s=b?b.dataset.s:'x';
  if(s=='x'){pick.classList.remove('on');return}if(s=='new'){fi.click();return}
+ if(s[0]=='g'){const g=GL&&GL[+s.slice(1)];if(!g)return;pick.classList.remove('on');say('갤러리 사진 불러오는 중…');gImg(g.id).then(toSmall).then(d=>{if(!d){say('사진을 불러오지 못했어요.');return}(S.up=S.up||[]).push(d);say('');pcb&&pcb(d)}).catch(()=>say('사진을 불러오지 못했어요.'));return}
  pick.classList.remove('on');pcb&&pcb(s[0]=='u'?S.up[+s.slice(1)]:s)};
 fi.onchange=()=>{const f=fi.files[0];if(!f)return;const img=new Image();img.onload=()=>{const k=Math.min(1,1100/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);let d=c.toDataURL('image/webp',.8);if(d.length<50)d=c.toDataURL('image/jpeg',.82);(S.up=S.up||[]).push(d);pick.classList.remove('on');pcb&&pcb(d);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);fi.value=''};
 q('.mtb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,L=items();
@@ -856,7 +867,7 @@ bar.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return
   setOn(false)}};
 })();
 </script><script>
-(()=>{const SALT="Jyx4cHjzkj0wh9yyTKFQIQ==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+(()=>{const SALT="1whejWvz1r5obQwXc3LgtA==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(f){const r=new Uint8Array(await (await fetch(f,{cache:'no-store'})).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},KEY,r.slice(12)))}
 async function openAll(){
