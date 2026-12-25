@@ -703,7 +703,7 @@ const items=()=>S.I[S.L]||(S.I[S.L]=DEF[S.L]());
 const nl=s=>esc(s).replace(/\n/g,'<br>');
 const FN={a:'Anton,sans-serif',b:"'Bebas Neue',sans-serif",s:"'Noto Sans KR',sans-serif",r:"'Noto Serif KR',serif",c:'Cardo,serif'};
 function html(o){
- if(o.t=='im')return `<i style="background-image:url(${String(o.s).replace('sheet.jpg','sheet.webp')});background-position:${o.p};background-size:${o.z==100?'cover':o.z+'%'}"></i>`;
+ if(o.t=='im')return `<i><img src="${String(o.s).replace('sheet.jpg','sheet.webp')}" alt="" draggable="false" decoding="async" style="${imSt(o)}"></i>`;
  if(o.t=='mt')return `<b style="color:${o.c1}">${esc(o.a)}</b><i style="color:${o.cx}">×</i><b style="color:${o.c2}">${esc(o.b)}</b>`;
  if(o.t=='mv')return `<span style="color:${o.c}">${esc(o.a)}</span><i style="color:${o.cx}">×</i><span style="color:${o.c}">${esc(o.b)}</span>`;
  if(o.t=='tx')return `<p style="font-family:${FN[o.fn||'s']};color:${o.c};text-align:${o.al=='c'?'center':'left'}">${nl(o.tx)}</p>`;
@@ -715,13 +715,13 @@ function draw(){
  bx.innerHTML=L.map((o,i)=>{let st=`left:${o.x}%;top:${o.y}%;`;
   if(o.w!=null)st+=`width:${o.w}%;`;if(o.h!=null)st+=`height:${o.h}%;`;if(o.fs)st+=`font-size:${o.fs}cqh;`;
   if(o.r)st+=`transform:rotate(${o.r}deg);`;if(o.t=='hr'||o.t=='bx')st+=`background:${o.c};`;if(o.t=='bx'&&o.o)st+=`background:none;border:2px solid ${o.c};`;
-  return `<div class="me m-${o.t} ${o.f||''}${o.row?' row':''}${i==sel&&ed?' on':''}" data-i="${i}" style="${st}">${html(o)}${i==sel&&ed?'<em class="hz"></em><em class="hr8"></em>':''}</div>`}).join('');
+  return `<div class="me m-${o.t} ${o.f||''}${o.row?' row':''}${i==sel&&ed?' on':''}${i==sel&&ed&&fitM?' fitm':''}" data-i="${i}" style="${st}">${html(o)}${i==sel&&ed?'<em class="hz"></em><em class="hr8"></em>':''}</div>`}).join('');
  wrap.querySelectorAll('.mlay button').forEach(b=>b.classList.toggle('on',+b.dataset.l==S.L));
  panel();}
 const SW=[RED,BL,YE,INK,'#9d978c','#2a2a2e'],MW=['#e8d27c','#e9e4da','#c9d1e6','#e8b4ad','#bfd8b8','#cfc6b8'];
 function panel(){const o=items()[sel];if(!ed||!o){pan.classList.remove('on');return}
  let h=`<em>${({im:'사진',mt:'제목',mv:'제목',tx:'글자',ou:'테두리 글자',hr:'선',bx:'도형',mm:'메모지'})[o.t]}</em>`;
- if(o.t=='im')h+=`<button data-p="swap">사진 바꾸기</button><button data-p="fit" class="${fitM?'on':''}">사진 위치 맞추기</button><label>확대<input type="range" min="100" max="300" value="${o.z}" data-p="zoom"></label><button data-p="frame">테두리: ${({'':'없음',stk:'폴라로이드',tp:'테이프',bg:'배경'})[o.f||'']}</button>`;
+ if(o.t=='im')h+=`<button data-p="swap">사진 바꾸기</button><button data-p="fit" class="${fitM?'on':''}">사진 위치 맞추기</button><label>확대<input type="range" min="100" max="300" value="${o.z||100}" data-p="zoom"></label><label>좌우<input type="range" min="0" max="100" step="0.5" value="${parseFloat((o.p||'50% 50%').split(' ')[0])}" data-p="px"></label><label>위아래<input type="range" min="0" max="100" step="0.5" value="${parseFloat((o.p||'50% 50%').split(' ')[1])}" data-p="py"></label><button data-p="frame">테두리: ${({'':'없음',stk:'폴라로이드',tp:'테이프',bg:'배경'})[o.f||'']}</button>`;
  if(o.t=='tx'||o.t=='ou'||o.t=='mt'||o.t=='mv'||o.t=='mm')h+=`<button data-p="edit">글자 고치기</button>`+(o.t!='mm'?`<button data-p="big">크게</button><button data-p="small">작게</button>`:'');
  if(o.t=='tx')h+=`<button data-p="font">글꼴 바꾸기</button><button data-p="al">정렬</button>`;
  if(o.t=='mt')h+=`<button data-p="row">가로/세로</button>`;
@@ -730,6 +730,8 @@ function panel(){const o=items()[sel];if(!ed||!o){pan.classList.remove('on');ret
  h+=`<button data-p="up">앞으로</button><button data-p="dn">뒤로</button><button data-p="del" class="x">삭제</button>`;
  pan.innerHTML=h;pan.classList.add('on');pan.classList.toggle('lf',o.x+(o.w||0)/2>55);}
 let fitM=false;
+function imSt(o){const p=o.p||'50% 50%',z=(o.z||100)/100;return `object-position:${p};transform-origin:${p};transform:scale(${z})`}
+function imUp(o){const i=bx.querySelector(`[data-i="${sel}"] i img`);if(i)i.setAttribute('style',imSt(o))}
 const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
 const say=t=>{msg.textContent=t;msg.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>msg.classList.remove('on'),2200)};
 function editText(o){
@@ -739,9 +741,9 @@ function editText(o){
  el.onblur=()=>{push();o.tx=el.innerText.replace(/\n$/,'');el.contentEditable=false;draw()};}
 pan.onclick=e=>{const o=items()[sel];if(!o)return;const c=e.target.dataset.c,p=e.target.dataset.p;
  if(c){push();if(o.t=='mt'){o.c1=o.c2=c}else o.c=c;draw();return}
- if(!p||p=='zoom')return;const L=items();
+ if(!p||p=='zoom'||p=='px'||p=='py')return;const L=items();
  if(p=='swap'){showPick(s=>{push();o.s=s;o.p='50% 30%';o.z=100;draw()});return}
- if(p=='fit'){fitM=!fitM;panel();say(fitM?'사진을 끌면 안쪽 위치가 움직여요.':'틀을 끌어 옮길 수 있어요.');return}
+ if(p=='fit'){fitM=!fitM;panel();{const e2=bx.querySelector('[data-i="'+sel+'"]');if(e2)e2.classList.toggle('fitm',fitM)}say(fitM?'사진을 끌면 안쪽 위치가 움직여요.':'틀을 끌어 옮길 수 있어요.');return}
  if(p=='edit')return editText(o);
  push();
  if(p=='frame'){const F=['','stk','tp','bg'];o.f=F[(F.indexOf(o.f||'')+1)%4]}
@@ -752,7 +754,7 @@ pan.onclick=e=>{const o=items()[sel];if(!o)return;const c=e.target.dataset.c,p=e
  if(p=='dn'&&sel>0){L.splice(sel-1,0,L.splice(sel,1)[0]);sel--}
  if(p=='del'){L.splice(sel,1);sel=-1}
  draw()};
-pan.oninput=e=>{if(e.target.dataset.p!='zoom')return;const o=items()[sel];o.z=+e.target.value;const i=bx.querySelector(`[data-i="${sel}"] i`);if(i)i.style.backgroundSize=o.z==100?'cover':o.z+'%'};
+pan.oninput=e=>{const k=e.target.dataset.p;if(!['zoom','px','py'].includes(k))return;const o=items()[sel];if(!o)return;if(k=='zoom')o.z=+e.target.value;else{const a=(o.p||'50% 50%').split(' ').map(parseFloat);a[k=='px'?0:1]=+e.target.value;o.p=a[0]+'% '+a[1]+'%'}imUp(o)};
 pan.addEventListener('pointerdown',()=>push(),true);
 let pcb=null;
 
@@ -788,7 +790,7 @@ q('.mbed').onclick=async()=>{if(await RP_AUTH())setEd(true)};
 // drag
 let dg=null;
 bx.addEventListener('pointerdown',e=>{if(!ed)return;const el=e.target.closest('.me');if(!el||e.target.isContentEditable)return;
- const i=+el.dataset.i,o=items()[i],B=bx.getBoundingClientRect();if(i!=sel){sel=i;draw()}
+ const i=+el.dataset.i,o=items()[i],B=bx.getBoundingClientRect();if(i!=sel){sel=i;fitM=false;draw()}
  const nel=bx.querySelector(`[data-i="${i}"]`),r=nel.getBoundingClientRect();
  const mode=e.target.classList.contains('hz')?'rs':e.target.classList.contains('hr8')?'rot':(fitM&&o.t=='im')?'pan':'mv';
  push();dg={mode,o,el:nel,sx:e.clientX,sy:e.clientY,B,ox:o.x,oy:o.y,ow:o.w,oh:o.h,ofs:o.fs,rw:r.width,cx:r.left+r.width/2,cy:r.top+r.height/2,op:(o.p||'50% 50%').split(' ').map(parseFloat)};
@@ -798,9 +800,9 @@ bx.addEventListener('pointermove',e=>{if(!dg)return;const d=dg,o=d.o,dx=(e.clien
  if(d.mode=='rs'){if(o.w!=null){o.w=Math.max(2,+(d.ow+dx).toFixed(2));d.el.style.width=o.w+'%'}if(o.h!=null){o.h=Math.max(.5,+(d.oh+dy).toFixed(2));d.el.style.height=o.h+'%'}
   if(o.fs){o.fs=Math.max(1,+(d.ofs*(d.rw+e.clientX-d.sx)/d.rw).toFixed(2));d.el.style.fontSize=o.fs+'cqh'}}
  if(d.mode=='rot'){let a=Math.atan2(e.clientY-d.cy,e.clientX-d.cx)*180/Math.PI+90;if(e.shiftKey)a=Math.round(a/15)*15;else if(Math.abs(a)<2)a=0;o.r=+a.toFixed(1);d.el.style.transform=`rotate(${o.r}deg)`}
- if(d.mode=='pan'){const px=Math.min(100,Math.max(0,d.op[0]-dx*2)),py=Math.min(100,Math.max(0,d.op[1]-dy*2));o.p=`${px.toFixed(1)}% ${py.toFixed(1)}%`;d.el.querySelector('i').style.backgroundPosition=o.p}});
+ if(d.mode=='pan'){const zz=Math.max(.6,((o.z||100)-100)/100+.5),px=Math.min(100,Math.max(0,d.op[0]-dx*2/zz)),py=Math.min(100,Math.max(0,d.op[1]-dy*2/zz));o.p=`${px.toFixed(1)}% ${py.toFixed(1)}%`;const im=d.el.querySelector('i img');if(im)im.setAttribute('style',imSt(o));const rx=pan.querySelector('[data-p=px]'),ry=pan.querySelector('[data-p=py]');if(rx)rx.value=px;if(ry)ry.value=py}});
 bx.addEventListener('pointerup',()=>{if(dg){dg=null}});
-bx.addEventListener('dblclick',e=>{if(!ed)return;const el=e.target.closest('.me');if(!el)return;const o=items()[+el.dataset.i];if(o.t=='im'){fitM=!fitM;panel();say(fitM?'사진을 끌면 안쪽 위치가 움직여요.':'틀을 끌어 옮길 수 있어요.')}else editText(o)});
+bx.addEventListener('dblclick',e=>{if(!ed)return;const el=e.target.closest('.me');if(!el)return;const o=items()[+el.dataset.i];if(o.t!='im')editText(o)});
 wrap.addEventListener('pointerdown',e=>{if(ed&&e.target===bx){sel=-1;fitM=false;draw()}});
 addEventListener('keydown',e=>{if(!ed||!wrap.offsetParent||sel<0||document.activeElement.isContentEditable||/INPUT/.test(document.activeElement.tagName))return;const o=items()[sel];
  if(e.key=='Delete'||e.key=='Backspace'){push();items().splice(sel,1);sel=-1;draw();e.preventDefault()}
@@ -867,7 +869,7 @@ bar.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return
   setOn(false)}};
 })();
 </script><script>
-(()=>{const SALT="P8HBYTsAHoG7rlhTsXA/xQ==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+(()=>{const SALT="DrGUKDp8h2T0deachhakFA==",IT=250000;let KEY=null;const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function derive(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function dec(f){const r=new Uint8Array(await (await fetch(f,{cache:'no-store'})).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},KEY,r.slice(12)))}
 async function openAll(){
